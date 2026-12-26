@@ -47,6 +47,10 @@ The `LedController` is the only owner of the LED state. The button callback and 
 
 Shut down and unplug the Raspberry Pi before changing any connection.
 
+![Fritzing breadboard render of the Raspberry Pi wiring, including the KE0066 DHT22 sensor, LED, push button, and shared ground connections](assets/fritzing/raspberry-pi-wiring_breadboard.png)
+
+*This image was rendered from the Fritzing source sketch at [raspberry-pi-wiring.fzz](assets/fritzing/raspberry-pi-wiring.fzz). It uses the Fritzing Raspberry Pi 4B reference part because the 40-pin header layout matches the Raspberry Pi 5. Use the physical pin numbers and module labels in the table below when wiring the hardware.*
+
 | From | Raspberry Pi physical pin | BCM GPIO | Notes |
 |---|---|---|---|
 | Sensor VCC (may be marked `+` or `V`) | 1 (3.3 V) | none | Never use the 5 V pins. |
