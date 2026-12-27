@@ -11,7 +11,7 @@ Project constraints and assumptions:
 - No testing is performed. The project includes no test code, and no tests are run.
 - The dashboard has no login. Any device on the local network can control the LED, and the system is not intended to be exposed to the internet.
 - Each press of the push button toggles the LED.
-- GPIO Zero has no DHT22 driver, so GPIO Zero is used for the LED and push button, and the design selects a separate method for reading the sensor.
+- GPIO Zero has no DHT22 driver, so GPIO Zero is used for the LED and push button, and the sensor is read through the Sensor_Driver.
 - The KE0066 datasheet (`docs/KE0066_KEYES.pdf`) shows Arduino wiring at 5 V. The Raspberry Pi GPIO pins use 3.3 V, so the sensor module is powered from 3.3 V, which is within its 3.3 V to 5 V operating range.
 
 ## Glossary
@@ -21,6 +21,8 @@ Project constraints and assumptions:
 - **Client**: A web browser on a laptop or smartphone that has the Dashboard open.
 - **Local_Network**: The home or lab network that the Raspberry Pi 5 and the Clients are connected to.
 - **Sensor**: The keyestudio KE0066 DHT22 temperature and humidity sensor module.
+- **Sensor_Driver**: The `dht11` driver built into the Linux kernel of Raspberry Pi OS, which also supports the DHT22 and is enabled by a line in the boot configuration file.
+- **LED_Command**: A request from a Client to set the LED, sent as a JSON (JavaScript Object Notation) object with a `state` value.
 - **Latest_Reading**: The most recent valid temperature and relative humidity values from the Sensor, together with the time they were read.
 - **LED**: The light-emitting diode wired to a GPIO pin of the Raspberry Pi 5.
 - **LED_State**: The current commanded state of the LED, either on or off.
@@ -77,7 +79,7 @@ Project constraints and assumptions:
 1. THE Dashboard SHALL provide an ON control and an OFF control for the LED.
 2. WHEN a user selects the ON control, THE Monitoring_System SHALL set the LED_State to on.
 3. WHEN a user selects the OFF control, THE Monitoring_System SHALL set the LED_State to off.
-4. IF the Monitoring_System receives an LED command with a value other than on or off, THEN THE Monitoring_System SHALL reject the command with an error message and keep the current LED_State.
+4. IF the Monitoring_System receives a request that is not an LED_Command with a `state` value of `on` or `off`, THEN THE Monitoring_System SHALL reject the request with an error message and keep the current LED_State.
 
 ### Requirement 6: LED Status and Synchronisation
 
@@ -106,7 +108,7 @@ Project constraints and assumptions:
 #### Acceptance Criteria
 
 1. IF a Sensor read fails or returns a value outside the ranges in Requirement 1, THEN THE Monitoring_System SHALL keep the previous Latest_Reading and try again at the next scheduled read.
-2. IF a Sensor read fails, THEN THE Monitoring_System SHALL write an error message to the application log.
+2. IF a Sensor read fails or returns a value outside the ranges in Requirement 1, THEN THE Monitoring_System SHALL write an error message to the application log.
 3. WHILE the Latest_Reading is older than 10 seconds, THE Dashboard SHALL mark the displayed values as out of date.
 4. WHILE Sensor reads are failing, THE Monitoring_System SHALL continue to process Button_Press events and Dashboard LED commands.
 5. IF the Dashboard cannot reach the Monitoring_System, THEN THE Dashboard SHALL display a "connection lost" message.
@@ -114,6 +116,7 @@ Project constraints and assumptions:
 7. IF an LED command sent by the Dashboard fails, THEN THE Dashboard SHALL display an error message.
 8. IF the LED or Push_Button GPIO pin cannot be initialised at startup, THEN THE Monitoring_System SHALL stop with an error message that describes the failure.
 9. WHEN the Monitoring_System shuts down normally, THE Monitoring_System SHALL turn off the LED and release the GPIO pins.
+10. IF the Sensor_Driver is not available, THEN THE Monitoring_System SHALL write a log message that states the boot configuration line required to enable the Sensor_Driver.
 
 ### Requirement 9: Safe Electrical Connections
 
@@ -128,6 +131,7 @@ Project constraints and assumptions:
 5. THE Wiring_Guide SHALL list the physical header pin number for every connection to the Raspberry Pi 5.
 6. THE Wiring_Guide SHALL list the BCM GPIO number for every signal connection.
 7. THE Wiring_Guide SHALL instruct the user to shut down and unplug the Raspberry Pi 5 before changing any connection.
+8. THE Wiring_Guide SHALL describe adding a 10 kilohm resistor between the Sensor power and data pins for the case where every Sensor read fails.
 
 ### Requirement 10: Technology and Maintainability
 
@@ -140,3 +144,4 @@ Project constraints and assumptions:
 3. THE Monitoring_System SHALL use GPIO Zero to control the LED and read the Push_Button.
 4. THE Monitoring_System SHALL keep sensor reading, LED and button control, and web serving in separate Python modules.
 5. THE Setup_Guide SHALL describe the steps to install dependencies, start the Monitoring_System and open the Dashboard from a Client.
+6. THE Setup_Guide SHALL describe how to enable the Sensor_Driver in the boot configuration file and restart the Raspberry Pi 5.

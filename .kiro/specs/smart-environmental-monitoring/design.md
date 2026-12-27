@@ -183,7 +183,7 @@ Status object:
 | Situation | Behaviour | Requirement |
 |---|---|---|
 | Sensor read fails (`OSError`) or returns unreadable data | Log it, keep the previous reading, retry in 3 seconds | 8.1, 8.2, 8.4 |
-| Sensor driver not found | Log a message naming the `config.txt` line; button and dashboard LED control keep working | 8.2, 8.4 |
+| Sensor driver not found | Log a message naming the `config.txt` line; button and dashboard LED control keep working | 8.4, 8.10 |
 | Value out of range | Log it and discard it | 8.1, 8.2 |
 | LED or button pin cannot be initialised | Log which component failed and the cause, then exit with a non-zero code | 8.8 |
 | Invalid LED command | Return `400`; LED unchanged | 5.4 |

@@ -16,7 +16,7 @@ The tasks build the Python program described in `design.md`, from configuration 
   - Schedule reads every 3 seconds with the monotonic clock in a daemon thread, and protect the latest reading with a lock
   - Keep the previous reading and log an error when a read fails, returns unreadable data or is out of range
   - When the driver is missing, log a message that names the `dtoverlay=dht11,gpiopin=4` line
-  - _Requirements: 1.1, 1.2, 8.1, 8.2, 10.4_
+  - _Requirements: 1.1, 1.2, 8.1, 8.2, 8.10, 10.4_
 
 - [x] 3. Implement LED and push button control
   - Create `hardware.py` with `LedController` (`set`, `toggle`, `is_on`, `close`)
@@ -59,12 +59,12 @@ The tasks build the Python program described in `design.md`, from configuration 
     - Create `docs/wiring.md` with the wiring table and safety notes from the design
     - Embed the breadboard image from `.kiro/specs/smart-environmental-monitoring/assets/fritzing/raspberry-pi-wiring_breadboard.png`
     - Identify sensor pins by their printed labels, and tell the user to shut down and unplug the Pi before changing connections
-    - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 9.7_
+    - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 9.7, 9.8_
 
   - [x] 6.2 Write the setup guide
     - Create `README.md` covering the `apt` packages (Flask, GPIO Zero and lgpio), the overlay line in `/boot/firmware/config.txt`, the reboot, starting `app.py` and opening `http://<Pi IP address>:5000`
     - Link to `docs/wiring.md`, and state that the dashboard has no login and belongs on a local network only
-    - _Requirements: 10.1, 10.5_
+    - _Requirements: 10.1, 10.5, 10.6_
 
 ## Task Dependency Graph
 
