@@ -100,6 +100,7 @@ Project constraints and assumptions:
 
 1. THE Monitoring_System SHALL serve the Dashboard to Clients on the Local_Network at port 5000 of the Raspberry Pi 5 IP address.
 2. THE Dashboard SHALL fit screen widths from 320 pixels to 1920 pixels without horizontal scrolling.
+3. THE Dashboard SHALL load all page resources from the Monitoring_System.
 
 ### Requirement 8: Error Handling
 
@@ -132,6 +133,7 @@ Project constraints and assumptions:
 6. THE Wiring_Guide SHALL list the BCM GPIO number for every signal connection.
 7. THE Wiring_Guide SHALL instruct the user to shut down and unplug the Raspberry Pi 5 before changing any connection.
 8. THE Wiring_Guide SHALL describe adding a 10 kilohm resistor between the Sensor power and data pins for the case where every Sensor read fails.
+9. THE Wiring_Guide SHALL include a diagram of the breadboard connections.
 
 ### Requirement 10: Technology and Maintainability
 

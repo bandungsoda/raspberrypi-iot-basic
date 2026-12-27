@@ -229,7 +229,7 @@ No testing is performed, as required by the project constraints. The implementat
 | 4 Push button | `hardware.py` |
 | 5 Web LED control | `web.py`, Dashboard |
 | 6 Status and sync | `LedController`, polling |
-| 7 Network access | `app.py` (`0.0.0.0:5000`), responsive CSS |
+| 7 Network access | `app.py` (`0.0.0.0:5000`), responsive CSS, local page resources only |
 | 8 Error handling | See Error Handling |
 | 9 Safe connections | Wiring section, `docs/wiring.md` |
 | 10 Technology | Project layout, `README.md` |

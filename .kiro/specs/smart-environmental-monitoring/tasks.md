@@ -44,7 +44,7 @@ The tasks build the Python program described in `design.md`, from configuration 
     - Create `templates/dashboard.html` with temperature, humidity, LED status, ON and OFF buttons and a message area
     - Create `static/style.css` with a single-column layout that fits 320 to 1920 pixels
     - Use no external libraries or internet resources
-    - _Requirements: 2.1, 2.2, 5.1, 6.3, 7.2_
+    - _Requirements: 2.1, 2.2, 5.1, 6.3, 7.2, 7.3_
 
   - [x] 5.2 Add the dashboard script
     - Create `static/dashboard.js` that requests `/api/status` 1 second after the previous request finishes, with a 2 second timeout
@@ -59,7 +59,7 @@ The tasks build the Python program described in `design.md`, from configuration 
     - Create `docs/wiring.md` with the wiring table and safety notes from the design
     - Embed the breadboard image from `.kiro/specs/smart-environmental-monitoring/assets/fritzing/raspberry-pi-wiring_breadboard.png`
     - Identify sensor pins by their printed labels, and tell the user to shut down and unplug the Pi before changing connections
-    - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 9.7, 9.8_
+    - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 9.7, 9.8, 9.9_
 
   - [x] 6.2 Write the setup guide
     - Create `README.md` covering the `apt` packages (Flask, GPIO Zero and lgpio), the overlay line in `/boot/firmware/config.txt`, the reboot, starting `app.py` and opening `http://<Pi IP address>:5000`
