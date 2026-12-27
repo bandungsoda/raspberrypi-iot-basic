@@ -1,0 +1,125 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Keeps "hidden" working on elements that set their own display value. */
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  padding: 1rem;
+  font-family: system-ui, sans-serif;
+  line-height: 1.4;
+  color: #1f2933;
+  background: #f2f4f7;
+  overflow-wrap: anywhere;
+}
+
+main {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  max-width: 30rem;
+  margin: 0 auto;
+}
+
+h1,
+h2,
+p,
+dl,
+dd {
+  margin: 0;
+}
+
+h1 {
+  font-size: 1.5rem;
+  text-align: center;
+}
+
+h2 {
+  font-size: 1.1rem;
+}
+
+/* Lets each message join the page column, so an empty area leaves no gap. */
+#messages {
+  display: contents;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
+  background: #fff;
+  border: 1px solid #d9dee5;
+  border-radius: 0.75rem;
+}
+
+#readings {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+dt {
+  color: #52606d;
+}
+
+dd {
+  font-size: 2.5rem;
+  font-weight: 700;
+}
+
+#readings.stale dd {
+  color: #7b8794;
+}
+
+.message {
+  padding: 0.5rem 0.75rem;
+  background: #e4e7eb;
+  border-radius: 0.5rem;
+}
+
+.message.warning {
+  color: #6b4300;
+  background: #fff1c2;
+}
+
+.message.error {
+  color: #8a1c1c;
+  background: #fde2e2;
+}
+
+.led-status.on {
+  color: #1b7f3b;
+}
+
+.controls {
+  display: flex;
+  gap: 0.75rem;
+}
+
+button {
+  flex: 1;
+  min-height: 3rem;
+  font: inherit;
+  font-weight: 700;
+  color: #fff;
+  background: #2457a6;
+  border: 0;
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+
+button:active {
+  background: #1a4080;
+}
+
+button:focus-visible {
+  outline: 3px solid #f0a500;
+  outline-offset: 2px;
+}

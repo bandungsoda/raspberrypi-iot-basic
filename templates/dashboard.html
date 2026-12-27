@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Environmental Monitor</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='dashboard.js') }}" defer></script>
+</head>
+<body>
+  <main>
+    <h1>Environmental Monitor</h1>
+
+    <div id="messages">
+      <p id="connection-message" class="message error" role="alert" hidden>Connection lost</p>
+      <p id="command-error" class="message error" role="alert" hidden></p>
+    </div>
+
+    <section class="card">
+      <h2>Sensor</h2>
+      <p id="waiting-message" class="message">Waiting for sensor</p>
+      <dl id="readings" hidden>
+        <div>
+          <dt>Temperature</dt>
+          <dd><span id="temperature">--</span> °C</dd>
+        </div>
+        <div>
+          <dt>Humidity</dt>
+          <dd><span id="humidity">--</span> %</dd>
+        </div>
+      </dl>
+      <p id="stale-message" class="message warning" role="status" hidden>Out of date</p>
+    </section>
+
+    <section class="card">
+      <h2>LED</h2>
+      <p>Status: <strong id="led-status" class="led-status" aria-live="polite">--</strong></p>
+      <div class="controls">
+        <button type="button" id="led-on" data-state="on">ON</button>
+        <button type="button" id="led-off" data-state="off">OFF</button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
