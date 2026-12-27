@@ -6,6 +6,12 @@ A Python program for the Raspberry Pi 5 that shows temperature and humidity from
 
 This project has not been tested or run on real hardware.
 
+## Architecture
+
+![Architecture diagram: the sensor and push button connect to the Raspberry Pi 5, where a Python process runs the sensor reader, LED controller and Flask web server, which serves the browser dashboard](docs/architecture.png)
+
+The Linux kernel reads the sensor, and `sensor.py` polls the kernel files every 3 seconds. `hardware.py` controls the LED and toggles it on each button press. `web.py` serves the dashboard and its API, and the browser polls that API every second. The editable source is [docs/architecture.excalidraw](docs/architecture.excalidraw).
+
 ## What you need
 
 - A Raspberry Pi 5 with Raspberry Pi OS Bookworm or newer
