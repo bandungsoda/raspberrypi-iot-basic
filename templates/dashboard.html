@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
   <title>Environmental Monitor</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   <script src="{{ url_for('static', filename='dashboard.js') }}" defer></script>
@@ -16,29 +17,39 @@
       <p id="command-error" class="message error" role="alert" hidden></p>
     </div>
 
-    <section class="card">
-      <h2>Sensor</h2>
-      <p id="waiting-message" class="message">Waiting for sensor</p>
-      <dl id="readings" hidden>
-        <div>
-          <dt>Temperature</dt>
-          <dd><span id="temperature">--</span> °C</dd>
-        </div>
-        <div>
-          <dt>Humidity</dt>
-          <dd><span id="humidity">--</span> %</dd>
-        </div>
-      </dl>
-      <p id="stale-message" class="message warning" role="status" hidden>Out of date</p>
-    </section>
+    <!-- Stays in the page so that screen readers announce text shown inside it -->
+    <div id="sensor-status" role="status">
+      <p id="waiting-message" class="message glass">Waiting for sensor</p>
+      <p id="stale-announcement" class="visually-hidden" hidden>Out of date</p>
+    </div>
 
-    <section class="card">
-      <h2>LED</h2>
-      <p>Status: <strong id="led-status" class="led-status" aria-live="polite">--</strong></p>
-      <div class="controls">
-        <button type="button" id="led-on" data-state="on">ON</button>
-        <button type="button" id="led-off" data-state="off">OFF</button>
-      </div>
+    <div id="readings" hidden>
+      <section class="glass reading-card">
+        <svg class="icon" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14 14.8V4.5a2.5 2.5 0 0 0-5 0v10.3a4.5 4.5 0 1 0 5 0z"/>
+        </svg>
+        <h2>Temperature</h2>
+        <p class="reading-value"><span id="temperature">--</span> <span class="unit">°C</span></p>
+        <!-- Hidden from screen readers: #stale-announcement says it once -->
+        <p class="stale-badge" aria-hidden="true" hidden>Out of date</p>
+      </section>
+
+      <section class="glass reading-card">
+        <svg class="icon" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3l5 5.6a7 7 0 1 1-10 0z"/>
+        </svg>
+        <h2>Humidity</h2>
+        <p class="reading-value"><span id="humidity">--</span> <span class="unit">%</span></p>
+        <p class="stale-badge" aria-hidden="true" hidden>Out of date</p>
+      </section>
+    </div>
+
+    <section class="glass led-panel">
+      <h2 id="led-heading">LED</h2>
+      <strong id="led-status" class="led-status" aria-live="polite">--</strong>
+      <button type="button" id="led-toggle" role="switch" aria-checked="false" aria-labelledby="led-heading" disabled>
+        <span class="thumb" aria-hidden="true"></span>
+      </button>
     </section>
   </main>
 </body>

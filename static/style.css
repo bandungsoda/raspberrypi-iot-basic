@@ -1,3 +1,57 @@
+/* Theme tokens */
+
+:root {
+  --text: #0f172a;
+  --text-muted: #334155;
+
+  --panel-fill: rgba(255, 255, 255, 0.90);
+  --panel-fill-blur: rgba(255, 255, 255, 0.62);
+  --panel-fill-opaque: #ffffff;
+  --panel-border: rgba(255, 255, 255, 0.70);
+  --panel-highlight: rgba(255, 255, 255, 0.90);
+  --panel-shine: rgba(255, 255, 255, 0.45);
+  --panel-shadow: rgba(30, 41, 89, 0.18);
+
+  --error-text: #7f1d1d;
+  --error-fill: #fee2e2;
+  --stale-text: #78350f;
+  --stale-fill: #fef3c7;
+
+  /* Background gradient: pale blue, lilac, peach. */
+  --bg-base: #dbeafe;
+  --bg-glow-1: #bfdbfe;
+  --bg-glow-2: #ddd6fe;
+  --bg-glow-3: #fed7aa;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --text: #f8fafc;
+    --text-muted: #cbd5e1;
+
+    --panel-fill: rgba(24, 28, 44, 0.90);
+    --panel-fill-blur: rgba(24, 28, 44, 0.58);
+    --panel-fill-opaque: #181c2c;
+    --panel-border: rgba(255, 255, 255, 0.16);
+    --panel-highlight: rgba(255, 255, 255, 0.22);
+    --panel-shine: rgba(255, 255, 255, 0.08);
+    --panel-shadow: rgba(0, 0, 0, 0.45);
+
+    --error-text: #fecaca;
+    --error-fill: #450a0a;
+    --stale-text: #fde68a;
+    --stale-fill: #451a03;
+
+    /* Background gradient: navy, indigo, plum. */
+    --bg-base: #0b1437;
+    --bg-glow-1: #1e3a6e;
+    --bg-glow-2: #3730a3;
+    --bg-glow-3: #6b2158;
+  }
+}
+
+/* Base */
+
 *,
 *::before,
 *::after {
@@ -11,115 +65,323 @@
 
 body {
   margin: 0;
-  padding: 1rem;
   font-family: system-ui, sans-serif;
   line-height: 1.4;
-  color: #1f2933;
-  background: #f2f4f7;
-  overflow-wrap: anywhere;
+  color: var(--text);
+  background-color: var(--bg-base);
 }
+
+/* A fixed layer, because "background-attachment: fixed" repaints on scroll. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(circle at 12% 10%, var(--bg-glow-1), transparent 55%),
+    radial-gradient(circle at 88% 28%, var(--bg-glow-2), transparent 55%),
+    radial-gradient(circle at 45% 95%, var(--bg-glow-3), transparent 60%),
+    var(--bg-base);
+}
+
+/* Glass panels: solid by default, translucent only where blur is supported. */
+
+.glass {
+  position: relative;
+  isolation: isolate;
+  background: var(--panel-fill);
+  border: 1px solid var(--panel-border);
+  border-radius: 1.5rem;
+  box-shadow:
+    inset 0 1px 0 var(--panel-highlight),
+    0 0.5rem 2rem var(--panel-shadow);
+}
+
+/* Diagonal reflection, painted above the fill and below the content. */
+.glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(135deg, var(--panel-shine), transparent 45%);
+  pointer-events: none;
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .glass {
+    background: var(--panel-fill-blur);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    backdrop-filter: blur(18px) saturate(160%);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass {
+    background: var(--panel-fill-opaque);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* Layout. Spacing comes from element margins, so that empty message
+   containers take no space. */
 
 main {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  max-width: 30rem;
+  max-width: 44rem;
   margin: 0 auto;
-}
-
-h1,
-h2,
-p,
-dl,
-dd {
-  margin: 0;
+  padding:
+    calc(1.5rem + env(safe-area-inset-top, 0px))
+    calc(1rem + env(safe-area-inset-right, 0px))
+    calc(1.5rem + env(safe-area-inset-bottom, 0px))
+    calc(1rem + env(safe-area-inset-left, 0px));
 }
 
 h1 {
-  font-size: 1.5rem;
+  margin: 0 0 1.25rem;
+  font-size: clamp(1.5rem, 6vw, 2rem);
   text-align: center;
 }
 
 h2 {
+  margin: 0;
   font-size: 1.1rem;
+  color: var(--text-muted);
 }
 
-/* Lets each message join the page column, so an empty area leaves no gap. */
-#messages {
-  display: contents;
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
-.card {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  padding: 1rem;
-  background: #fff;
-  border: 1px solid #d9dee5;
-  border-radius: 0.75rem;
-}
-
-#readings {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-dt {
-  color: #52606d;
-}
-
-dd {
-  font-size: 2.5rem;
-  font-weight: 700;
-}
-
-#readings.stale dd {
-  color: #7b8794;
-}
+/* Status messages */
 
 .message {
-  padding: 0.5rem 0.75rem;
-  background: #e4e7eb;
-  border-radius: 0.5rem;
+  margin: 0 0 1rem;
+  padding: 1rem 1.25rem;
+  font-weight: 600;
+  text-align: center;
 }
 
-.message.warning {
-  color: #6b4300;
-  background: #fff1c2;
+.error {
+  color: var(--error-text);
+  background: var(--error-fill);
+  border: 1px solid currentColor;
+  border-radius: 1rem;
 }
 
-.message.error {
-  color: #8a1c1c;
-  background: #fde2e2;
+/* Reading cards: one column, then two from 640 px. */
+
+#readings {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  margin-bottom: 1rem;
 }
 
-.led-status.on {
-  color: #1b7f3b;
+@media (min-width: 640px) {
+  #readings {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
-.controls {
-  display: flex;
+/* Icon and heading share the first row; the rest span the card. */
+.reading-card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-content: start;
+  align-items: center;
   gap: 0.75rem;
+  padding: 1.5rem;
 }
 
-button {
-  flex: 1;
-  min-height: 3rem;
-  font: inherit;
-  font-weight: 700;
-  color: #fff;
-  background: #2457a6;
-  border: 0;
-  border-radius: 0.5rem;
+.icon {
+  color: var(--text-muted);
+}
+
+.reading-value,
+.stale-badge {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.reading-value {
+  font-size: clamp(2.75rem, 12vw, 3.75rem);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.unit {
+  font-size: 0.4em;
+  color: var(--text-muted);
+}
+
+/* Out of date: muted, lighter values as well as the badge text. */
+.stale .reading-value {
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.stale-badge {
+  justify-self: start;
+  padding: 0.2rem 0.75rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--stale-text);
+  background: var(--stale-fill);
+  border: 1px solid currentColor;
+  border-radius: 2rem;
+}
+
+/* LED panel */
+
+.led-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+}
+
+.led-panel h2 {
+  margin-right: auto;
+}
+
+/* Fixed width, so the switch does not shift between "ON" and "OFF". */
+.led-status {
+  min-width: 3em;
+  font-size: 1.25rem;
+  text-align: right;
+}
+
+/* LED toggle: a 5.5rem by 3rem track with a 2.5rem thumb. */
+
+#led-toggle {
+  position: relative;
+  flex: none;
+  width: 5.5rem;
+  height: 3rem;
+  min-height: 44px; /* Touch target, even with a small root font size */
+  padding: 0;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-radius: 3rem;
+  background: #64748b linear-gradient(rgba(255, 255, 255, 0.22), transparent 55%);
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.25),
+    0 0 0 transparent;
   cursor: pointer;
+  transition:
+    background-color 250ms ease,
+    box-shadow 250ms ease;
 }
 
-button:active {
-  background: #1a4080;
+#led-toggle .thumb {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(0.25rem - 2px);
+  width: 2.5rem;
+  height: 2.5rem;
+  margin: auto 0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  /* Slight overshoot, like a spring */
+  transition: transform 250ms cubic-bezier(0.34, 1.4, 0.64, 1);
 }
 
-button:focus-visible {
-  outline: 3px solid #f0a500;
-  outline-offset: 2px;
+#led-toggle[aria-checked="true"] {
+  background-color: #16a34a;
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.2),
+    0 0 1rem rgba(34, 197, 94, 0.7);
+}
+
+#led-toggle[aria-checked="true"] .thumb {
+  transform: translateX(2.5rem);
+}
+
+#led-toggle:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Pending: static, so that nothing loops while waiting. */
+#led-toggle[aria-busy="true"] {
+  cursor: progress;
+}
+
+#led-toggle[aria-busy="true"] .thumb {
+  background: #cbd5e1;
+  box-shadow:
+    inset 0 0 0 0.3rem #475569,
+    0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+#led-toggle:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+}
+
+/* High-contrast modes drop backgrounds and shadows, so draw the switch with
+   borders and system colours. */
+@media (forced-colors: active) {
+  #led-toggle {
+    forced-color-adjust: none;
+    background: Canvas;
+    border-color: ButtonText;
+    box-shadow: none;
+  }
+
+  #led-toggle .thumb {
+    background: ButtonText;
+    border: 2px solid ButtonText;
+    box-shadow: none;
+  }
+
+  #led-toggle[aria-checked="true"] {
+    background: Highlight;
+    border-color: Highlight;
+    box-shadow: none;
+  }
+
+  #led-toggle[aria-checked="true"] .thumb {
+    background: HighlightText;
+    border-color: HighlightText;
+  }
+
+  #led-toggle:disabled {
+    border-color: GrayText;
+    opacity: 1;
+  }
+
+  #led-toggle:disabled .thumb {
+    background: GrayText;
+    border-color: GrayText;
+  }
+
+  /* Pending: a hollow ring in place of the solid thumb */
+  #led-toggle[aria-busy="true"] .thumb {
+    background: transparent;
+    border-width: 0.3rem;
+    box-shadow: none;
+  }
+
+  #led-toggle:focus-visible {
+    outline-color: CanvasText;
+  }
 }

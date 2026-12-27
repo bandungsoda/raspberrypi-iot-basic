@@ -9,10 +9,12 @@ const waitingMessage = document.getElementById("waiting-message");
 const readings = document.getElementById("readings");
 const temperature = document.getElementById("temperature");
 const humidity = document.getElementById("humidity");
-const staleMessage = document.getElementById("stale-message");
+const staleAnnouncement = document.getElementById("stale-announcement");
+const staleBadges = readings.querySelectorAll(".stale-badge");
 const connectionMessage = document.getElementById("connection-message");
 const commandError = document.getElementById("command-error");
 const ledStatus = document.getElementById("led-status");
+const toggle = document.getElementById("led-toggle");
 
 // When the shown reading was taken, by this device's clock (null if none).
 // Date.now() keeps counting while a phone sleeps.
@@ -20,7 +22,7 @@ let readingTakenAt = null;
 
 // Used to ignore LED states that a command may have made out of date
 let commandsSent = 0;
-let commandsPending = 0;
+let commandPending = false;
 
 // Fetch JSON. Throws on a network error, a timeout or an error status.
 async function requestJson(url, options) {
@@ -56,7 +58,10 @@ function showStale() {
   const stale =
     readingTakenAt !== null && Date.now() - readingTakenAt > STALE_AFTER_MS;
   readings.classList.toggle("stale", stale);
-  staleMessage.hidden = !stale;
+  for (const badge of staleBadges) {
+    badge.hidden = !stale;
+  }
+  staleAnnouncement.hidden = !stale;
 }
 
 function showLed(state) {
@@ -66,11 +71,14 @@ function showLed(state) {
     ledStatus.textContent = text;
   }
   ledStatus.classList.toggle("on", state === "on");
+  toggle.setAttribute("aria-checked", String(state === "on"));
+  // Disabled only until the first LED state arrives
+  toggle.disabled = false;
 }
 
 async function poll() {
   const sentBefore = commandsSent;
-  const idleBefore = commandsPending === 0;
+  const idleBefore = !commandPending;
 
   try {
     const status = await requestJson("/api/status", { cache: "no-store" });
@@ -88,10 +96,13 @@ async function poll() {
   setTimeout(poll, POLL_DELAY_MS);
 }
 
+// The switch moves only when the server confirms the new state
 async function sendCommand(state) {
   commandsSent += 1;
-  commandsPending += 1;
-  const commandNumber = commandsSent;
+  commandPending = true;
+  // aria-disabled, because disabling a focused button can drop keyboard focus
+  toggle.setAttribute("aria-busy", "true");
+  toggle.setAttribute("aria-disabled", "true");
   commandError.hidden = true;
 
   try {
@@ -100,21 +111,21 @@ async function sendCommand(state) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ state }),
     });
-    // Only the newest command may update the status
-    if (commandNumber === commandsSent) {
-      showLed(result.led);
-    }
+    showLed(result.led);
   } catch {
     commandError.textContent = `Could not turn the LED ${state}. Try again.`;
     commandError.hidden = false;
   } finally {
-    commandsPending -= 1;
+    commandPending = false;
+    toggle.removeAttribute("aria-busy");
+    toggle.removeAttribute("aria-disabled");
   }
 }
 
-for (const button of document.querySelectorAll("button[data-state]")) {
-  button.addEventListener("click", () => sendCommand(button.dataset.state));
-}
+toggle.addEventListener("click", () => {
+  if (commandPending) return;
+  sendCommand(toggle.getAttribute("aria-checked") === "true" ? "off" : "on");
+});
 
 setInterval(showStale, STALE_CHECK_MS);
 poll();
